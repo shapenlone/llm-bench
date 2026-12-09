@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-bench"
+version = "0.1.0"
+description = "Benchmark any OpenAI-compatible LLM endpoint: TTFT, tokens/sec, latency, concurrency, GPU memory."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "shapenlone" }]
+keywords = ["llm", "benchmark", "openai", "koboldcpp", "llama.cpp", "ollama", "vllm", "rocm"]
+dependencies = ["httpx>=0.25"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+llm-bench = "llm_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
