@@ -1,3 +1,7 @@
+import math
+
+import pytest
+
 from llm_bench.stats import mean, percentile, summarize
 from llm_bench.client import RequestResult
 
@@ -8,6 +12,14 @@ def test_percentile_basic():
     assert percentile([1, 2, 3, 4, 5], 50) == 3
     assert percentile([1, 2, 3, 4], 50) == 2.5
     assert abs(percentile(list(range(101)), 95) - 95) < 1e-9
+
+
+def test_percentile_bounds():
+    assert percentile([1, 2, 3], 0) == 1
+    assert percentile([1, 2, 3], 100) == 3
+    for bad in (-1, 100.5, 150, math.nan):
+        with pytest.raises(ValueError):
+            percentile([1, 2, 3], bad)
 
 
 def test_mean():

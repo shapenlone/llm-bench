@@ -7,7 +7,13 @@ from typing import Dict, Iterable, List, Optional
 
 
 def percentile(values: Iterable[float], pct: float) -> Optional[float]:
-    """Linear-interpolated percentile (pct in 0..100). None for empty input."""
+    """Linear-interpolated percentile (pct in 0..100). None for empty input.
+
+    Raises ValueError for pct outside 0..100 (or NaN) instead of silently
+    indexing past the end of the data or extrapolating.
+    """
+    if not (0.0 <= pct <= 100.0):
+        raise ValueError(f"percentile pct must be within 0..100, got {pct!r}")
     data = sorted(values)
     if not data:
         return None
