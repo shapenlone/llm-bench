@@ -83,3 +83,29 @@ def test_render_outputs():
     assert "TTFT mean(s)" in render_run(run)
     assert to_csv(run).count("\n") == 2
     assert "baseline: L" in render_compare([run, run])
+
+
+@pytest.mark.parametrize("flag,value", [
+    ("--requests", "0"), ("--requests", "-3"), ("--max-tokens", "0"), ("--max-tokens", "abc"),
+    ("--warmup", "-1"), ("--timeout", "0"), ("--timeout", "nan"), ("--input-words", "-10"),
+])
+def test_cli_rejects_invalid_numbers(flag, value, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["run", flag, value, "--no-gpu"])
+    assert exc.value.code == 2
+    assert flag in capsys.readouterr().err
+
+
+def test_cli_missing_prompt_file(tmp_path, capsys):
+    assert main(["run", "--prompt-file", str(tmp_path / "missing.txt"), "--no-gpu"]) == 2
+    assert "cannot read prompt file" in capsys.readouterr().err
+
+
+def test_cli_unwritable_output_is_reported(tmp_path, capsys):
+    with MockServer(tokens=5, delay=0.001) as srv:
+        code = main(["run", "--base-url", srv.base_url, "--requests", "1", "--warmup", "0", "--no-gpu",
+                     "--json", str(tmp_path / "no-such-dir" / "out.json")])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "TTFT mean(s)" in captured.out          # results are still shown
+    assert "cannot write results" in captured.err
