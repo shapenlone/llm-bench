@@ -20,6 +20,20 @@ def test_parse_rocm_json_fixture():
     assert parse_rocm_smi("not json") == []
 
 
+def test_parse_rocm_skips_leading_warnings():
+    payload = json.dumps({"card0": {"VRAM Total Memory (B)": str(24 * 1024**3),
+                                    "VRAM Total Used Memory (B)": str(2 * 1024**3)}})
+    text = "WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status\n\n" + payload
+    gpus = parse_rocm_smi(text)
+    assert gpus == [{"used_mib": 2 * 1024, "total_mib": 24 * 1024}]
+
+
+def test_parse_rocm_rejects_non_object_json():
+    assert parse_rocm_smi("[1, 2, 3]") == []
+    assert parse_rocm_smi("") == []
+    assert parse_rocm_smi("{truncated") == []
+
+
 def test_sampler_tracks_peak():
     readings = iter([[{"used_mib": 100, "total_mib": 1000}], [{"used_mib": 700, "total_mib": 1000}],
                      [{"used_mib": 300, "total_mib": 1000}]])

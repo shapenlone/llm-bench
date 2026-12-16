@@ -34,10 +34,18 @@ def parse_rocm_smi(text: str) -> List[Dict[str, float]]:
     """Parse `rocm-smi --showmeminfo vram --json`.
 
     Key names have varied between ROCm releases, so we match on substrings.
+    Some rocm-smi builds print warning lines (e.g. about low-power state or
+    permissions) before the JSON document, so we skip any leading text up to
+    the first ``{``. Anything that is not a JSON object yields [].
     """
+    start = text.find("{")
+    if start < 0:
+        return []
     try:
-        data = json.loads(text)
+        data = json.loads(text[start:])
     except json.JSONDecodeError:
+        return []
+    if not isinstance(data, dict):
         return []
     gpus = []
     for key in sorted(data):
